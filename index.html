@@ -373,7 +373,7 @@ body.playing .wave i { animation: bar .9s ease-in-out infinite; background: var(
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 45%, 0 100%);
 }
 .fish.up { transform: rotate(180deg); margin-top: auto; }
-#lineBig, #tLineBig, #pvLineBig {
+#lineBig, #tLineBig, #pvLineBig, #ivLineBig {
   writing-mode: vertical-rl; font-family: var(--f-print); font-size: 1.3rem; color: var(--pen);
   letter-spacing: .12em; line-height: 1;
 }
@@ -381,7 +381,7 @@ body.playing .wave i { animation: bar .9s ease-in-out infinite; background: var(
   .sheet-card { padding: 20px 14px 16px 56px; }
   .panshim { width: 38px; left: 6px; }
   .fish { width: 18px; height: 10px; }
-  #lineBig, #tLineBig, #pvLineBig { font-size: 1.1rem; }
+  #lineBig, #tLineBig, #pvLineBig, #ivLineBig { font-size: 1.1rem; }
 }
 .sheet-zone { position: relative; padding: 6px 4px; width: fit-content; max-width: 100%; }
 .sheet { display: flex; flex-wrap: wrap; gap: 10px calc(var(--cell) * .38); align-items: flex-end; min-height: var(--cell); }
@@ -496,6 +496,28 @@ body.playing .wave i { animation: bar .9s ease-in-out infinite; background: var(
 .cv-fix { padding: 10px 14px; border-radius: var(--r); background: var(--pen-soft); font-size: .9rem; overflow-wrap: anywhere; }
 .cv-fix .ko { font-family: var(--f-input); }
 .cv-empty { color: var(--ink-soft); }
+
+/* ---------- instant composition (瞬間作文) ---------- */
+.iv-ja { font-size: 1.35rem; font-weight: 700; line-height: 1.6; margin: 2px 0 0; overflow-wrap: anywhere; }
+.iv-timer { height: 4px; background: var(--rule-soft); margin-top: 12px; overflow: hidden; border-radius: 2px; }
+.iv-timer i { display: block; height: 100%; width: 0; background: var(--jade); }
+.iv-timer.run i { animation: ivbar var(--ivt, 5s) linear forwards; }
+.iv-timer.late i { width: 100%; background: var(--pen); }
+.iv-timer.off { visibility: hidden; }
+@keyframes ivbar { from { width: 0; } to { width: 100%; } }
+#ivIn { width: 100%; margin-top: 14px; font-family: var(--f-input); font-size: 1.3rem; padding: 12px 16px; border-radius: var(--r); border: 1px solid var(--rule); background: var(--paper); }
+#ivIn:focus { outline: none; border-color: var(--ink); background: var(--paper-2); box-shadow: 0 0 0 3px var(--rule-soft); }
+#ivAns { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--rule-soft); }
+#ivKo mark { background: var(--hl); color: var(--pen); border-radius: 2px; }
+.iv-mine { margin-top: 10px; padding: 10px 14px; border-radius: var(--r); background: var(--paper); font-family: var(--f-input); font-size: 1.05rem; overflow-wrap: anywhere; }
+.iv-mine small { display: block; font-family: var(--f-ui); color: var(--ink-faint); font-size: .78rem; margin-bottom: 2px; }
+.iv-mine .x { color: var(--pen); text-decoration: line-through; }
+.iv-grade { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.iv-grade .btn { flex: 1 1 140px; }
+.iv-grade .btn[data-g="◎"] { border-color: var(--jade); color: var(--jade); }
+.iv-grade .btn[data-g="△"] { border-color: var(--pen); color: var(--pen); }
+.iv-end { display: grid; gap: 14px; justify-items: start; }
+.iv-end p { margin: 0; font-size: 1.1rem; font-weight: 700; }
 #tIn {
   width: 100%; margin-top: 14px;
   font-family: var(--f-input); font-size: 1.3rem;
@@ -802,6 +824,7 @@ input[type="range"] { width: 100%; accent-color: var(--jade); }
         <button class="ib" id="tReplay" type="button"></button>
         <button class="ib" id="tNext" type="button"></button>
         <span class="sep"></span>
+        <button class="pill" id="tMask" type="button" aria-pressed="false"></button>
         <button class="pill mono" id="tSpeed" type="button"></button>
         <button class="pill" id="tToPractice" type="button" hidden></button>
       </div>
@@ -879,6 +902,61 @@ input[type="range"] { width: 100%; accent-color: var(--jade); }
         <span class="status" id="pvStatus"></span>
       </div>
       <p class="keys" id="pvKeys"></p>
+    </div>
+  </section>
+
+  <!-- instant composition: Japanese → Korean -->
+  <section id="viewInstant" class="wrap" hidden>
+    <div class="lesson-head">
+      <div class="tt"><h1 id="ivTitle"></h1><div class="meta" id="ivMeta"></div></div>
+      <button class="tbtn" id="ivImport" type="button"></button>
+      <button class="tbtn" id="ivExport" type="button"></button>
+    </div>
+    <nav class="mode-tabs" data-modetabs></nav>
+    <p class="sample-note" data-i18n="ivHelp"></p>
+    <div class="transport">
+      <div class="line-no"><span class="eyebrow" data-i18n="ivEyebrow"></span><b id="ivNo">1 / 1</b></div>
+      <div class="ctrls">
+        <button class="ib" id="ivPrev" type="button"></button>
+        <button class="ib primary" id="ivPlay" type="button"></button>
+        <button class="ib" id="ivNext" type="button"></button>
+        <span class="sep"></span>
+        <button class="pill" id="ivTime" type="button"></button>
+        <button class="pill" id="ivOrder" type="button"></button>
+        <button class="pill" id="ivFilter" type="button"></button>
+        <button class="pill" id="ivMask" type="button" aria-pressed="false"></button>
+        <button class="pill mono" id="ivSpeed" type="button"></button>
+      </div>
+      <div class="time mono"></div>
+    </div>
+    <div class="prog"><i id="ivProg"></i></div>
+    <div class="sheet-card">
+      <div class="panshim" aria-hidden="true"><i class="fish"></i><span id="ivLineBig">一</span><i class="fish up"></i></div>
+      <p class="cv-empty" id="ivEmpty" hidden></p>
+      <div id="ivBody">
+        <p class="eyebrow pv-label" data-i18n="ivJaLabel"></p>
+        <p class="iv-ja" id="ivJa"></p>
+        <div class="iv-timer" id="ivTimer"><i></i></div>
+        <input id="ivIn" type="text" lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <div class="row space t-acts"><span class="muted small" id="ivHint"></span><button class="btn primary" id="ivReveal" type="button"></button></div>
+        <div id="ivAns" hidden>
+          <p class="eyebrow pv-label" data-i18n="ivNative"></p>
+          <p class="pv-text" id="ivKo"></p>
+          <p class="pr-line" id="ivPr"></p>
+          <div class="iv-mine" id="ivMine" hidden></div>
+          <div class="t-checked" id="ivFix" hidden></div>
+          <div class="iv-grade">
+            <button class="btn" type="button" data-g="◎"></button>
+            <button class="btn" type="button" data-g="○"></button>
+            <button class="btn" type="button" data-g="△"></button>
+          </div>
+        </div>
+      </div>
+      <div class="iv-end" id="ivEnd" hidden>
+        <p id="ivEndScore"></p>
+        <div class="row"><button class="btn primary" id="ivAgainWeak" type="button"></button><button class="btn" id="ivAgainAll" type="button"></button></div>
+      </div>
+      <p class="keys" id="ivKeys"></p>
     </div>
   </section>
 
@@ -1041,6 +1119,9 @@ const ICONS = {
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   cells: '<rect x="2.5" y="7" width="19" height="10" rx="1"/><path d="M8.8 7v10M15.2 7v10"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  bolt: '<path d="M13 2.5L4.5 13.5h6.5l-1 8 8.5-11h-6.5z"/>',
+  shuffle: '<path d="M16 4h4v4M4 20L20 4M20 16v4h-4M15 15l5 5M4 4l5 5"/>',
+  filter: '<path d="M4 5h16l-6.5 7.5V19l-3 1.5v-8z"/>',
   cut: '<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.6L20 18M8.2 16.4L20 6"/>',
   listen: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/>',
   send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
@@ -1144,6 +1225,15 @@ const STR = {
     cvMeta: 'お題 {n} · 書いた {a} · 添削済み {c}', cvEmpty: 'まだお題がありません。書き起こしを添削に出すと、Claudeがこの動画の文法からお題を作って返します。今すぐ自由に作ることもできます。',
     cvAdd: '自由に文を作る', cvFreeQ: '自由作文：動画の表現を使って、自分のことを書いてみよう', cvPh: '韓国語で文を書く…',
     cvNone: '未記入', cvReady: '送る前', cvPrev: '前回の添削',
+    instantMode: '瞬間作文', ivEyebrow: '問題', ivJaLabel: '日本語', ivNative: 'ネイティブの言い方',
+    ivHelp: '日本語を見て、すぐ韓国語で言ってみます（声に出すのがおすすめ。打ってもOK）。「答えを見る」でネイティブの文と音声が出るので、まねして言ってから ◎○△ で記録します。打った答えは「添削を依頼」で送れます。',
+    ivMeta: '{n}問 · ◎{a} ○{b} △{c}', ivEmpty: 'まだ問題がありません。瞬間作文は訳の付いた文から出題します。書き起こしを「添削を依頼」で送ると、訳を付けて返します。',
+    ivNoneFilter: 'この条件の問題はありません。「全部」に切り替えてください。', ivPh: '韓国語で言ってみる（打たなくてもOK）…', ivReveal: '答えを見る',
+    ivLast: '前回 {g}', ivMatch: 'お手本と {p}% 一致', ivG1: '◎ 言えた', ivG2: '○ 惜しい', ivG3: '△ 言えなかった',
+    ivTimeN: '考える時間 {n}秒', ivTimeOff: '時間なし', ivOrderSeq: '順番どおり', ivOrderShuf: 'シャッフル',
+    ivFAll: '全部', ivFWeak: '苦手（○△）', ivFNew: 'まだの文', ivRound: '1周しました　◎{a}　○{b}　△{c}',
+    ivAgainWeak: '○と△だけもう一度', ivAgainAll: '最初からもう一度',
+    ivKeys: '<kbd>Enter</kbd> 答えを見る · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> ◎○△ · <kbd>Space</kbd> もう一度聞く · <kbd>←</kbd>/<kbd>→</kbd> 前後の問題',
     tImported: '{n}件の添削を取り込みました', tImportNone: '取り込める行が見つかりませんでした。返ってきた添削の部分をそのまま貼ってください。',
     tImportOther: 'これは別のレッスン（{t}）の添削のようです。そのレッスンを開いてから取り込んでください。',
     lineUnchecked: 'この行はまだ添削前です', lineAuto: 'この行はまだ自動字幕のままです（「書き起こし」で書き直せます）',
@@ -1248,6 +1338,15 @@ const STR = {
     cvMeta: '주제 {n} · 쓴 것 {a} · 첨삭 완료 {c}', cvEmpty: '아직 주제가 없어요. 받아 적은 걸 첨삭받으면 Claude가 이 영상의 문법으로 주제를 만들어 보내요. 지금 자유롭게 써도 돼요.',
     cvAdd: '자유롭게 문장 만들기', cvFreeQ: '자유 작문: 영상 표현을 써서 내 이야기를 써 보세요', cvPh: '한국어로 문장을 써요…',
     cvNone: '미작성', cvReady: '보내기 전', cvPrev: '지난 첨삭',
+    instantMode: '순간 작문', ivEyebrow: '문제', ivJaLabel: '일본어', ivNative: '원어민 표현',
+    ivHelp: '일본어를 보고 바로 한국어로 말해 봐요(소리 내어 말하는 걸 추천, 입력해도 돼요). "정답 보기"로 원어민 문장과 음성이 나오면 따라 말하고 ◎○△로 기록해요. 입력한 답은 "첨삭 요청"으로 보낼 수 있어요.',
+    ivMeta: '{n}문제 · ◎{a} ○{b} △{c}', ivEmpty: '아직 문제가 없어요. 순간 작문은 번역이 있는 문장으로 출제해요. 받아 적은 걸 "첨삭 요청"으로 보내면 번역을 붙여서 돌려드려요.',
+    ivNoneFilter: '이 조건의 문제가 없어요. "전체"로 바꿔 주세요.', ivPh: '한국어로 말해 보기(입력 안 해도 돼요)…', ivReveal: '정답 보기',
+    ivLast: '지난번 {g}', ivMatch: '원문과 {p}% 일치', ivG1: '◎ 말했다', ivG2: '○ 아깝다', ivG3: '△ 못 했다',
+    ivTimeN: '생각 시간 {n}초', ivTimeOff: '시간 제한 없음', ivOrderSeq: '순서대로', ivOrderShuf: '섞기',
+    ivFAll: '전체', ivFWeak: '약한 문장(○△)', ivFNew: '아직 안 한 문장', ivRound: '한 바퀴 끝　◎{a}　○{b}　△{c}',
+    ivAgainWeak: '○와 △만 다시', ivAgainAll: '처음부터 다시',
+    ivKeys: '<kbd>Enter</kbd> 정답 보기 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> ◎○△ · <kbd>Space</kbd> 다시 듣기 · <kbd>←</kbd>/<kbd>→</kbd> 앞뒤 문제',
     tImported: '첨삭 {n}건을 반영했어요', tImportNone: '반영할 줄을 찾지 못했어요. 첨삭 부분을 그대로 붙여 넣어 주세요.',
     tImportOther: '다른 레슨({t})의 첨삭인 것 같아요. 그 레슨을 열고 반영해 주세요.',
     lineUnchecked: '이 문장은 아직 첨삭 전이에요', lineAuto: '이 문장은 아직 자동 자막 그대로예요("받아 적기"에서 고칠 수 있어요)',
@@ -1259,7 +1358,7 @@ const STR = {
     done: '완료'
   }
 };
-let S = Object.assign({ lang: 'ja', rate: 1, autoNext: true, sound: true, showTr: true, firstHint: false, mask: false, maskH: 22 }, store.get('settings', {}));
+let S = Object.assign({ lang: 'ja', rate: 1, autoNext: true, sound: true, showTr: true, firstHint: false, mask: false, maskH: 22, icTime: 5, icShuffle: false, icFilter: 'all', icAuto: true }, store.get('settings', {}));
 const t = (k, v) => {
   let s = (STR[S.lang] && STR[S.lang][k]) ?? STR.ja[k] ?? k;
   if (v) s = s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
@@ -1645,6 +1744,7 @@ function flushLessons() {
   DB.write(puts, all).catch(() => toast(t('saveFail')));
 }
 function saveLessons(one) {
+  if (one && one.sample) { store.set('sampleExtra', { ic: one.ic || {}, ex: one.ex || [] }); return; } // the built-in sample is not a stored lesson
   if (one && one.id) pendingSave.add(one.id); else saveAll = true;
   clearTimeout(saveTimer); saveTimer = setTimeout(flushLessons, 300);
 }
@@ -1884,7 +1984,8 @@ function show(v) {
   $('#viewTranscribe').hidden = v !== 'transcribe';
   $('#viewPron').hidden = v !== 'pron';
   $('#viewCompose').hidden = v !== 'compose';
-  $('#stageWrap').classList.toggle('compact', v === 'compose');
+  $('#viewInstant').hidden = v !== 'instant';
+  $('#stageWrap').classList.toggle('compact', v === 'compose' || v === 'instant');
   if (v !== 'pron') pvStopAll();
   updateStageVisibility();
   applyMask();
@@ -1894,7 +1995,7 @@ function show(v) {
 }
 function updateStageVisibility() {
   let showStage = false;
-  if (['practice', 'transcribe', 'pron', 'compose'].includes(view)) showStage = true;
+  if (['practice', 'transcribe', 'pron', 'compose', 'instant'].includes(view)) showStage = true;
   if (view === 'editor' && ED.draft) {
     const s = ED.draft.src;
     showStage = !$('#stageMsg').hidden || (s.type === 'yt' && M.kind === 'yt' && !!M.yt && M.ytId === s.id) || (s.type === 'file' && M.kind === 'file' && M.ready());
@@ -1911,9 +2012,9 @@ function setStageMsg(text, withFile) {
 }
 function applyMask() {
   const m = $('#mask');
-  m.hidden = !S.mask || M.kind === 'tts' || view !== 'practice';
+  m.hidden = !S.mask || M.kind === 'tts' || !['practice', 'transcribe', 'instant'].includes(view);
   m.style.height = S.maskH + '%';
-  $('#bMask').setAttribute('aria-pressed', String(!!S.mask));
+  ['#bMask', '#tMask', '#ivMask'].forEach(sel => $(sel).setAttribute('aria-pressed', String(!!S.mask)));
   $('#maskHVal').textContent = S.maskH + '%';
 }
 
@@ -2310,7 +2411,7 @@ function toggleAnswer() {
   renderSheet(); focusInput();
 }
 function renderPlayBtn() {
-  ['#bPlay', '#tPlay', '#pvPlay'].forEach(sel => {
+  ['#bPlay', '#tPlay', '#pvPlay', '#ivPlay'].forEach(sel => {
     const b = $(sel);
     const cutting = sel === '#tPlay' && M.playing && T.phase === 'listen';
     b.innerHTML = ic(cutting ? 'cut' : M.playing ? 'pause' : 'play');
@@ -2372,6 +2473,8 @@ $('#bHint').addEventListener('click', useHint);
 $('#bAnswer').addEventListener('click', toggleAnswer);
 $('#bNextBig').addEventListener('click', advance);
 $('#bMask').addEventListener('click', () => { S.mask = !S.mask; saveSettings(); applyMask(); focusInput(); });
+$('#tMask').addEventListener('click', () => { S.mask = !S.mask; saveSettings(); applyMask(); focusT(); });
+$('#ivMask').addEventListener('click', () => { S.mask = !S.mask; saveSettings(); applyMask(); });
 function cycleSpeed() {
   const opts = [1, 0.75, 0.5];
   S.rate = opts[(opts.indexOf(S.rate) + 1) % opts.length] || 1;
@@ -2379,7 +2482,7 @@ function cycleSpeed() {
 }
 $('#bSpeed').addEventListener('click', () => { cycleSpeed(); focusInput(); });
 function renderSpeed() {
-  ['#bSpeed', '#tSpeed', '#pvSpeed'].forEach(sel => {
+  ['#bSpeed', '#tSpeed', '#pvSpeed', '#ivSpeed'].forEach(sel => {
     $(sel).textContent = (S.rate === 1 ? '1.0' : String(S.rate)) + '×';
     $(sel).title = t('speedT'); $(sel).setAttribute('aria-label', t('speedT') + ' ' + S.rate);
   });
@@ -2583,11 +2686,18 @@ function buildRequest(lesson, onlyNew) {
     rows.push(`${i + 1} | ${fmtTs(l.s)}–${fmtTs(l.e)} | ${clean1(l.t)} | ${clean1(refTextOf(lesson, l.s || 0, l.e != null ? l.e : (l.s || 0) + 6))}`);
   });
   const ex = (lesson.ex || []).filter(x => x.a && x.a.trim() && (!onlyNew || !x.checked));
-  if (!rows.length && !ex.length) return '';
+  const icRows = [], icMap = lesson.ic || {};
+  Object.keys(icMap).map(Number).sort((a, b) => a - b).forEach(i => {
+    const r = icMap[i], l = L[i];
+    if (!l || !r || !r.a || !r.a.trim() || (onlyNew && r.checked)) return;
+    icRows.push(`瞬間 ${i + 1} | ${clean1(l.tr)} | ${clean1(l.t)} | ${clean1(r.a)}`);
+  });
+  if (!rows.length && !ex.length && !icRows.length) return '';
   const out = ['【받아쓰기 공책・添削依頼】', `レッスンID: ${lesson.id}`, `タイトル: ${lesson.title}`,
     src.type === 'yt' ? `動画: https://www.youtube.com/watch?v=${src.id}` : src.type === 'file' ? `動画ファイル: ${src.name || ''}` : '動画: なし（読み上げ音声）'];
   if (rows.length) out.push('形式: 番号 | 区間 | 私の書き起こし | 自動字幕（参考）', '', ...rows);
   if (ex.length) out.push('', '【作文】形式: 作文 番号 | パターン | お題 | 私の答え', ...ex.map(x => `作文 ${x.id} | ${clean1(x.pat)} | ${clean1(x.q || t('cvFreeQ'))} | ${clean1(x.a)}`));
+  if (icRows.length) out.push('', '【瞬間作文】形式: 瞬間 番号 | 日本語 | お手本 | 私の答え', ...icRows);
   return out.join('\n');
 }
 function openExport(lesson, after) {
@@ -2632,6 +2742,14 @@ function applyCorrections(lesson, text) {
       let x = lesson.ex.find(e => e.id === m[1].toUpperCase());
       if (!x) { x = { id: m[1].toUpperCase(), a: '' }; lesson.ex.push(x); }
       x.pat = f[1] || ''; x.q = f[2] || ''; const r = parseInt(f[3], 10); x.ref = isNaN(r) ? null : r;
+      n++; continue;
+    }
+    if ((m = f[0].match(/^瞬間添削\s*#?(\d+)$/))) { // "瞬間添削 12 | 自然な言い方 | 評価 | コメント"
+      const i = +m[1] - 1;
+      if (!L[i] || !f[1]) continue;
+      lesson.ic = lesson.ic || {};
+      const r = lesson.ic[i] || (lesson.ic[i] = {});
+      r.fixed = f[1]; r.fg = f[2] || ''; r.note = f[3] || ''; r.checked = true;
       n++; continue;
     }
     if ((m = f[0].match(/^添削\s*(W\d+)$/i))) {
@@ -2723,7 +2841,7 @@ $('#tDots').addEventListener('click', e => { if (!T.lesson) return; const b = e.
 
 /* ================= lesson modes (tabs) ================= */
 let curLessonId = null;
-const MODES = [['transcribe', 'listen', 'transcribe'], ['pron', 'speaker', 'pronMode'], ['compose', 'edit', 'composeMode'], ['practice', 'cells', 'practiceMode']];
+const MODES = [['transcribe', 'listen', 'transcribe'], ['pron', 'speaker', 'pronMode'], ['compose', 'edit', 'composeMode'], ['instant', 'bolt', 'instantMode'], ['practice', 'cells', 'practiceMode']];
 function renderModeTabs(mode) {
   const L = getLesson(curLessonId);
   const list = MODES.filter(([m]) => !(m === 'transcribe' && L && (L.sample || L.src.type === 'tts')));
@@ -2736,7 +2854,7 @@ document.addEventListener('click', e => {
   if (!b || !curLessonId) return;
   if (view === 'transcribe' && T.lesson) { keepDraft(); commitT(); }
   const m = b.dataset.mode;
-  if (m === 'transcribe') openTranscribe(curLessonId); else if (m === 'pron') openPron(curLessonId); else if (m === 'compose') openCompose(curLessonId); else openPractice(curLessonId);
+  if (m === 'transcribe') openTranscribe(curLessonId); else if (m === 'pron') openPron(curLessonId); else if (m === 'compose') openCompose(curLessonId); else if (m === 'instant') openInstant(curLessonId); else openPractice(curLessonId);
 });
 const isSylCh = ch => { const c = ch.codePointAt(0); return c >= 0xAC00 && c <= 0xD7A3; };
 function pronOf(l) { return l.pr ? l.pr : PRON.sentence(l.t).out; }
@@ -2892,6 +3010,167 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight' && PV.idx < n - 1) { e.preventDefault(); pvGo(PV.idx + 1); }
   else if (e.key === 'ArrowLeft' && PV.idx > 0) { e.preventDefault(); pvGo(PV.idx - 1); }
 });
+
+/* ================= instant composition (瞬間作文): Japanese → Korean ================= */
+const IV = { lesson: null, order: [], pos: 0, revealed: false, ans: '', round: { '◎': 0, '○': 0, '△': 0 }, composing: false };
+const ivIn = $('#ivIn');
+function ivBuild() {
+  const L = IV.lesson.lines, rec = IV.lesson.ic || {};
+  let idx = L.map((l, i) => (l.t && l.tr && l.tr.trim()) ? i : -1).filter(i => i >= 0);
+  if (S.icFilter === 'weak') idx = idx.filter(i => rec[i] && rec[i].g && rec[i].g !== '◎');
+  else if (S.icFilter === 'new') idx = idx.filter(i => !(rec[i] && rec[i].g));
+  if (S.icShuffle) for (let k = idx.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
+  IV.order = idx; IV.pos = 0; IV.round = { '◎': 0, '○': 0, '△': 0 };
+}
+async function openInstant(id) {
+  const lesson = getLesson(id);
+  if (!lesson) return;
+  IV.lesson = lesson; curLessonId = id;
+  store.set('last', id); store.set('lastMode', 'instant');
+  show('instant'); setStageMsg(null); renderModeTabs('instant');
+  ivBuild(); ivShow();
+  $('#startBtn').hidden = true;
+  await prepareMedia(lesson);
+  $('#startBtn').hidden = true;
+}
+function ivPills() {
+  $('#ivTime').innerHTML = ic('clock') + `<span class="lbl">${esc(S.icTime ? t('ivTimeN', { n: S.icTime }) : t('ivTimeOff'))}</span>`;
+  $('#ivOrder').innerHTML = ic('shuffle') + `<span class="lbl">${esc(S.icShuffle ? t('ivOrderShuf') : t('ivOrderSeq'))}</span>`;
+  $('#ivOrder').setAttribute('aria-pressed', String(!!S.icShuffle));
+  $('#ivFilter').innerHTML = ic('filter') + `<span class="lbl">${esc(t(S.icFilter === 'weak' ? 'ivFWeak' : S.icFilter === 'new' ? 'ivFNew' : 'ivFAll'))}</span>`;
+  [['#ivTime', 'ivTimeN'], ['#ivOrder', 'ivOrderSeq'], ['#ivFilter', 'ivFAll']].forEach(([sel]) => { const b = $(sel); b.title = b.textContent; });
+}
+function ivMeta() {
+  const vals = Object.values(IV.lesson.ic || {}).filter(r => r && r.g);
+  $('#ivTitle').textContent = IV.lesson.title;
+  $('#ivMeta').textContent = t('ivMeta', { n: IV.lesson.lines.filter(l => l.tr && l.tr.trim()).length, a: vals.filter(r => r.g === '◎').length, b: vals.filter(r => r.g === '○').length, c: vals.filter(r => r.g === '△').length });
+}
+function ivTimerStart() {
+  const el = $('#ivTimer');
+  el.classList.remove('run', 'late');
+  el.classList.toggle('off', !S.icTime);
+  if (!S.icTime) return;
+  el.style.setProperty('--ivt', S.icTime + 's');
+  void el.offsetWidth; el.classList.add('run');
+}
+$('#ivTimer').addEventListener('animationend', () => { if (!IV.revealed) { $('#ivTimer').classList.remove('run'); $('#ivTimer').classList.add('late'); } });
+function ivShow() {
+  ivMeta(); ivPills();
+  const n = IV.order.length, done = n > 0 && IV.pos >= n;
+  $('#ivEmpty').hidden = n > 0;
+  $('#ivBody').hidden = !n || done;
+  $('#ivEnd').hidden = !done;
+  if (!n) {
+    $('#ivEmpty').textContent = IV.lesson.lines.some(l => l.tr && l.tr.trim()) ? t('ivNoneFilter') : t('ivEmpty');
+    $('#ivNo').textContent = '0'; $('#ivProg').style.width = '0'; return;
+  }
+  $('#ivProg').style.width = (Math.min(IV.pos, n) / n * 100) + '%';
+  $('#ivPrev').disabled = IV.pos === 0; $('#ivNext').disabled = done;
+  if (done) {
+    $('#ivNo').textContent = `${n} / ${n}`;
+    $('#ivEndScore').textContent = t('ivRound', { a: IV.round['◎'], b: IV.round['○'], c: IV.round['△'] });
+    return;
+  }
+  const i = IV.order[IV.pos], l = IV.lesson.lines[i], rec = (IV.lesson.ic || {})[i];
+  $('#ivNo').textContent = `${IV.pos + 1} / ${n}`;
+  $('#ivLineBig').textContent = toHanja(i + 1);
+  $('#ivJa').textContent = l.tr;
+  IV.revealed = false; IV.ans = '';
+  if (IV.composing) { ivIn.blur(); IV.composing = false; }
+  ivIn.value = ''; $('#ivAns').hidden = true; $('#ivReveal').hidden = false;
+  $('#ivHint').textContent = rec && rec.g ? t('ivLast', { g: rec.g }) : '';
+  ivTimerStart();
+  if (!coarse()) ivIn.focus({ preventScroll: true });
+}
+function ivDiff(native, ans) { // mark what differs between the native sentence and my answer (longest common subsequence)
+  const na = [...native], aa = [...ans];
+  const ni = na.map((c, k) => isTyp(c) ? k : -1).filter(k => k >= 0), ai = aa.map((c, k) => isTyp(c) ? k : -1).filter(k => k >= 0);
+  const A = ni.map(k => na[k].toLowerCase()), B = ai.map(k => aa[k].toLowerCase());
+  const n = A.length, m = B.length;
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let x = n - 1; x >= 0; x--) for (let y = m - 1; y >= 0; y--) dp[x][y] = A[x] === B[y] ? dp[x + 1][y + 1] + 1 : Math.max(dp[x + 1][y], dp[x][y + 1]);
+  const mA = new Set(), mB = new Set();
+  let x = 0, y = 0;
+  while (x < n && y < m) {
+    if (A[x] === B[y]) { mA.add(ni[x]); mB.add(ai[y]); x++; y++; }
+    else if (dp[x + 1][y] >= dp[x][y + 1]) x++; else y++;
+  }
+  return {
+    ko: na.map((c, k) => isTyp(c) && !mA.has(k) ? `<mark>${esc(c)}</mark>` : esc(c)).join(''),
+    mine: aa.map((c, k) => isTyp(c) && !mB.has(k) ? `<span class="x">${esc(c)}</span>` : esc(c)).join(''),
+    rate: n ? Math.round(mA.size / n * 100) : 0
+  };
+}
+function ivPlayNative() {
+  if (!IV.lesson || IV.pos >= IV.order.length) return;
+  const L = IV.lesson.lines, i = IV.order[IV.pos], l = L[i];
+  if (!M.ready()) { toast(t('loading')); return; }
+  if (IV.lesson.src.type === 'tts') { M.speak(l.t); return; }
+  if (l.s == null) { toast(t('noTiming')); return; }
+  M.playSegment(Math.max(0, l.s - 0.1), segEnd(L, i));
+}
+function ivReveal() {
+  if (!IV.lesson || IV.revealed || IV.pos >= IV.order.length) return;
+  IV.revealed = true;
+  const i = IV.order[IV.pos], l = IV.lesson.lines[i], rec = (IV.lesson.ic || {})[i];
+  IV.ans = ivIn.value.trim().replace(/\s+/g, ' ');
+  $('#ivTimer').classList.remove('run');
+  $('#ivReveal').hidden = true; $('#ivAns').hidden = false;
+  if (IV.ans) {
+    const d = ivDiff(l.t, IV.ans);
+    $('#ivKo').innerHTML = d.ko;
+    $('#ivMine').innerHTML = `<small>${esc(t('tYours'))} · ${esc(t('ivMatch', { p: d.rate }))}</small>${d.mine}`;
+    $('#ivMine').hidden = false;
+  } else { $('#ivKo').textContent = l.t; $('#ivMine').hidden = true; }
+  $('#ivPr').innerHTML = '[' + markDiff(l.t, pronOf(l)) + ']';
+  const fx = $('#ivFix');
+  fx.hidden = !(rec && rec.fixed);
+  if (rec && rec.fixed) fx.innerHTML = `<b>${esc(t('cvPrev'))}${rec.fg ? ' ' + esc(rec.fg) : ''}</b> <span class="ko">${esc(rec.fixed)}</span>${rec.note ? `<br>${esc(rec.note)}` : ''}${rec.a && rec.a !== rec.fixed ? `<br><span class="muted">${esc(t('tYours'))}: <span class="ko">${esc(rec.a)}</span></span>` : ''}`;
+  ivIn.blur();
+  $('#ivAns').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (S.icAuto !== false) ivPlayNative();
+}
+function ivGrade(g) {
+  if (!IV.revealed || IV.pos >= IV.order.length) return;
+  const i = IV.order[IV.pos], l = IV.lesson.lines[i];
+  IV.lesson.ic = IV.lesson.ic || {};
+  const prev = IV.lesson.ic[i] || {};
+  const rec = { ...prev, g, t: l.t, at: Date.now(), n: (prev.n || 0) + 1 };
+  if (IV.ans && IV.ans !== prev.a) { rec.a = IV.ans; rec.checked = false; }
+  IV.lesson.ic[i] = rec;
+  IV.round[g] = (IV.round[g] || 0) + 1;
+  IV.lesson.updated = Date.now(); saveLessons(IV.lesson);
+  M.stop(); IV.pos++; ivShow();
+}
+function ivGo(d) { if (!IV.lesson) return; M.stop(); IV.pos = clamp(IV.pos + d, 0, IV.order.length); ivShow(); }
+ivIn.addEventListener('compositionstart', () => { IV.composing = true; });
+ivIn.addEventListener('compositionend', () => { IV.composing = false; });
+ivIn.addEventListener('keydown', e => {
+  if (e.isComposing || e.keyCode === 229) return;
+  if (e.key === 'Enter') { e.preventDefault(); ivReveal(); }
+});
+document.addEventListener('keydown', e => {
+  if (view !== 'instant' || !$('#modal').hidden || !$('#settingsPop').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const g = { '1': '◎', '2': '○', '3': '△' }[e.key];
+  if (g && IV.revealed) { e.preventDefault(); ivGrade(g); }
+  else if (e.key === ' ') { e.preventDefault(); if (IV.revealed) ivPlayNative(); else ivReveal(); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (IV.revealed) ivPlayNative(); else ivReveal(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); ivGo(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); ivGo(-1); }
+});
+$('#ivReveal').addEventListener('click', ivReveal);
+$('#ivPlay').addEventListener('click', () => { if (M.playing) M.stop(); else if (IV.revealed) ivPlayNative(); else ivReveal(); });
+$('#ivPrev').addEventListener('click', () => ivGo(-1));
+$('#ivNext').addEventListener('click', () => ivGo(1));
+$('#ivSpeed').addEventListener('click', cycleSpeed);
+$$('#ivAns [data-g]').forEach(b => b.addEventListener('click', () => ivGrade(b.dataset.g)));
+$('#ivTime').addEventListener('click', () => { const o = [5, 3, 8, 0]; S.icTime = o[(o.indexOf(S.icTime) + 1) % o.length]; saveSettings(); ivPills(); if (!IV.revealed) ivTimerStart(); });
+$('#ivOrder').addEventListener('click', () => { S.icShuffle = !S.icShuffle; saveSettings(); ivBuild(); ivShow(); });
+$('#ivFilter').addEventListener('click', () => { const o = ['all', 'weak', 'new']; S.icFilter = o[(o.indexOf(S.icFilter) + 1) % o.length]; saveSettings(); ivBuild(); ivShow(); });
+$('#ivAgainWeak').addEventListener('click', () => { S.icFilter = 'weak'; saveSettings(); ivBuild(); ivShow(); });
+$('#ivAgainAll').addEventListener('click', () => { S.icFilter = 'all'; saveSettings(); ivBuild(); ivShow(); });
+$('#ivExport').addEventListener('click', () => { if (IV.lesson) openExport(IV.lesson); });
+$('#ivImport').addEventListener('click', () => { if (IV.lesson) openImport(IV.lesson, ivShow); });
 
 /* ================= sentence making (작문) ================= */
 const CV = { lesson: null, saveT: 0 };
@@ -3331,7 +3610,15 @@ function applyI18n() {
   $('#pvCompare').innerHTML = ic('speaker') + esc(t('pvCompare'));
   $('#pvKeys').innerHTML = t('pvKeys');
   $('#cvAdd').innerHTML = ic('plus') + esc(t('cvAdd'));
-  if (curLessonId && ['practice', 'transcribe', 'pron', 'compose'].includes(view)) renderModeTabs(view);
+  setBtn('#ivImport', 'inbox', 'tImport'); setBtn('#ivExport', 'send', 'tExport'); setBtn('#ivPrev', 'prev', 'prev', false); setBtn('#ivNext', 'next', 'next', false);
+  setBtn('#tMask', 'mask', 'mask'); setBtn('#ivMask', 'mask', 'mask');
+  $('#ivReveal').innerHTML = ic('eye') + esc(t('ivReveal'));
+  $('#ivIn').placeholder = t('ivPh');
+  $$('#ivAns [data-g]').forEach(b => { b.textContent = t({ '◎': 'ivG1', '○': 'ivG2', '△': 'ivG3' }[b.dataset.g]); });
+  $('#ivAgainWeak').textContent = t('ivAgainWeak'); $('#ivAgainAll').textContent = t('ivAgainAll');
+  $('#ivKeys').innerHTML = t('ivKeys');
+  if (view === 'instant' && IV.lesson) { ivPills(); ivMeta(); }
+  if (curLessonId && ['practice', 'transcribe', 'pron', 'compose', 'instant'].includes(view)) renderModeTabs(view);
   if (view === 'pron' && PV.lesson) renderPV();
   if (view === 'compose' && CV.lesson) renderCV();
   $('#tIn').placeholder = t('tPh');
@@ -3368,6 +3655,8 @@ window.addEventListener('hashchange', async () => { const id = await importFromH
   $('#wave').innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--h:${6 + Math.round(Math.abs(Math.sin(i * 1.7)) * 14)}px;animation-delay:${(i % 7) * -0.13}s"></i>`).join('');
   M.init();
   await loadLessons();
+  const se = store.get('sampleExtra');
+  if (se) { SAMPLE.ic = se.ic || {}; SAMPLE.ex = se.ex || []; }
   applyI18n();
   const shared = await importFromHash();
   if (shared) { openPractice(shared); return; }
@@ -3377,6 +3666,7 @@ window.addEventListener('hashchange', async () => { const id = await importFromH
     if (lm === 'transcribe' && L0.src.type !== 'tts' && !L0.sample) openTranscribe(last);
     else if (lm === 'pron') openPron(last);
     else if (lm === 'compose') openCompose(last);
+    else if (lm === 'instant') openInstant(last);
     else openPractice(last);
   }
   else openPractice('sample');
