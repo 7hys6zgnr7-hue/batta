@@ -526,6 +526,9 @@ body.playing .wave i { animation: bar .9s ease-in-out infinite; background: var(
 .iv-steps li.on { background: var(--jade); border-color: var(--jade); color: #fff; font-weight: 700; }
 .iv-vmsg { font-size: 1.15rem; font-weight: 700; line-height: 1.6; margin: 0; }
 #ivVRes { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--rule-soft); }
+.iv-vseg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 0 14px; }
+.iv-vseg .row { gap: 6px; align-items: center; }
+.iv-vseg .btn { min-width: 52px; justify-content: center; font-family: var(--f-mono, monospace); }
 #ivVRes .pv-label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 #ivJa .btn { vertical-align: middle; }
 .iv-unv { font-family: var(--f-ui); font-size: .75rem; color: var(--ink-faint); font-weight: 400; margin-left: 6px; }
@@ -981,6 +984,11 @@ input[type="range"] { width: 100%; accent-color: var(--jade); }
         <input id="ivVIn" type="text" lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" hidden>
         <div class="row space t-acts"><span class="muted small" id="ivVInfo"></span><span class="row"><button class="btn" id="ivVSub" type="button"></button><button class="btn primary" id="ivVMain" type="button"></button></span></div>
         <div id="ivVRes" hidden>
+          <div class="iv-vseg">
+            <span class="small" id="ivVSegT"></span>
+            <span class="row"><span class="small" data-i18n="ivVSegS"></span><button class="btn sm" type="button" data-vn="s" data-d="-0.5">−0.5</button><button class="btn sm" type="button" data-vn="s" data-d="0.5">+0.5</button></span>
+            <span class="row"><span class="small" data-i18n="ivVSegE"></span><button class="btn sm" type="button" data-vn="e" data-d="-0.5">−0.5</button><button class="btn sm" type="button" data-vn="e" data-d="0.5">+0.5</button></span>
+          </div>
           <p class="eyebrow pv-label"><span id="ivVKoLbl"></span><button class="btn sm" id="ivVEdit" type="button"></button></p>
           <p class="pv-text" id="ivVDiff"></p>
           <input id="ivVKo" type="text" lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" hidden>
@@ -1293,6 +1301,7 @@ const STR = {
     ivVStart: '続きから再生（{t}）', ivVStartTop: '最初から', ivVStop: '止めて答える', ivVBack5: '5秒戻す', ivVCheck: '答え合わせ', ivVJaAgain: '日本語をもう一度',
     ivVStopKo: 'ここで止める', ivVRestart: '頭から聞く', ivVReplay: 'もう一度聞く', ivVMore: 'もう少し先まで', ivVEdit: '直す', ivVPh: '韓国語で答える…', ivVKoPh: '画面に出た韓国語…',
     ivVKoAuto: '動画の答え（自動字幕から。画面と違えば「直す」）', ivVKoMine: '動画の答え', ivVKoEmpty: '動画の答え：画面の韓国語を写してください', ivVNeedKo: '答え合わせの文（画面の韓国語）を入れてください',
+    ivVSegT: '答えの区間 {a} – {b}', ivVSegS: '始まり', ivVSegE: '終わり',
     ivVDone: '記録 {n}問', ivVidPrompt: '動画の日本語を見て答える', ivVidPromptBtn: '日本語を見る', ivUnverified: '自動字幕・未確認',
     ivEmptyVid: '日本語→韓国語の順に出る動画なら、上の「動画で解く」で今すぐ始められます。',
     ivVKeys: '<kbd>Enter</kbd> 次へ（止めて答える → 答え合わせ → ここで止める） · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> ◎○△ · <kbd>Space</kbd> もう一度聞く · <kbd>←</kbd> 5秒戻す · <kbd>Esc</kbd> 一時停止',
@@ -1426,6 +1435,7 @@ const STR = {
     ivVStart: '이어서 재생({t})', ivVStartTop: '처음부터', ivVStop: '멈추고 답하기', ivVBack5: '5초 뒤로', ivVCheck: '채점하기', ivVJaAgain: '일본어 다시 보기',
     ivVStopKo: '여기서 멈추기', ivVRestart: '처음부터 듣기', ivVReplay: '다시 듣기', ivVMore: '조금 더 듣기', ivVEdit: '고치기', ivVPh: '한국어로 답하기…', ivVKoPh: '화면에 나온 한국어…',
     ivVKoAuto: '영상의 답(자동 자막. 화면과 다르면 "고치기")', ivVKoMine: '영상의 답', ivVKoEmpty: '영상의 답: 화면의 한국어를 옮겨 적어 주세요', ivVNeedKo: '채점할 문장(화면의 한국어)을 넣어 주세요',
+    ivVSegT: '답 구간 {a} – {b}', ivVSegS: '시작', ivVSegE: '끝',
     ivVDone: '기록 {n}문제', ivVidPrompt: '영상의 일본어를 보고 답하기', ivVidPromptBtn: '일본어 보기', ivUnverified: '자동 자막・미확인',
     ivEmptyVid: '일본어 → 한국어 순서로 나오는 영상이라면 위의 "영상으로 풀기"로 바로 시작할 수 있어요.',
     ivVKeys: '<kbd>Enter</kbd> 다음(멈추고 답하기 → 채점하기 → 여기서 멈추기) · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> ◎○△ · <kbd>Space</kbd> 다시 듣기 · <kbd>←</kbd> 5초 뒤로 · <kbd>Esc</kbd> 일시 정지',
@@ -3269,7 +3279,7 @@ function ivGo(d) { if (!IV.lesson) return; M.stop(); IV.pos = clamp(IV.pos + d, 
 
 /* ---- 動画で解く: videos that show a Japanese sentence, pause, then say it in Korean ----
    idle → play (watch the Japanese) → answer (paused, type) → check (the video plays the Korean) → grade → play … */
-const IVV = { phase: 'idle', p0: 0, ps: 0, e: 0, ans: '', cueS: null };
+const IVV = { phase: 'idle', p0: 0, ps: 0, s: null, e: 0, ans: '', cueS: null };
 const ivVIn = $('#ivVIn'), ivVKo = $('#ivVKo');
 let ivVComposing = false;
 function ivCues(lesson) {
@@ -3308,6 +3318,7 @@ function ivVRender() {
 }
 function ivVResRender() {
   if (IVV.phase !== 'grade') return;
+  $('#ivVSegT').textContent = t('ivVSegT', { a: fmtTs(IVV.s), b: fmtTs(IVV.e) });
   const ko = ivVKo.value.trim().replace(/\s+/g, ' '), edited = !!ivVKo.dataset.edited;
   $('#ivVKoLbl').textContent = t(!ko ? 'ivVKoEmpty' : edited ? 'ivVKoMine' : 'ivVKoAuto');
   if (!ko) ivVKo.hidden = false;
@@ -3332,7 +3343,7 @@ function ivVPlayFrom(t0, fresh) {
 }
 function ivVStopAnswer() {
   IVV.ps = r1(M.time()); M.stop();
-  IVV.phase = 'answer'; IVV.ans = '';
+  IVV.phase = 'answer'; IVV.ans = ''; IVV.s = null;
   ivVIn.value = ''; ivVKo.value = ''; delete ivVKo.dataset.edited; ivVKo.hidden = true;
   ivVRender();
   ivVIn.focus({ preventScroll: true });
@@ -3342,7 +3353,10 @@ function ivVCheck() {
   IVV.ans = ivVIn.value.trim().replace(/\s+/g, ' ');
   if (ivVComposing) { ivVIn.blur(); ivVComposing = false; }
   IVV.phase = 'check'; ivVIn.blur();
-  M.seek(IVV.ps); M.play();
+  // with captions, skip the countdown: start just before the next Korean caption
+  const cue = ivCues(IV.lesson).find(c => c.s >= IVV.ps - 0.5 && c.s < IVV.ps + 20);
+  IVV.from = cue && cue.s - 0.4 > IVV.ps ? r1(cue.s - 0.4) : IVV.ps;
+  M.seek(IVV.from); M.play();
   ivVRender();
 }
 function ivVStopKo() {
@@ -3351,12 +3365,20 @@ function ivVStopKo() {
   IVV.e = now; IVV.phase = 'grade';
   const c = ivCueText(IV.lesson, IVV.ps, IVV.e);
   IVV.cueS = c.s;
+  if (IVV.s == null) IVV.s = c.s != null && c.s - 0.4 > IVV.ps && c.s - 0.4 < IVV.e - 0.5 ? r1(c.s - 0.4) : IVV.ps;
+  if (IVV.s > IVV.e - 0.5) IVV.s = Math.max(0, r1(IVV.e - 0.5));
   if (!ivVKo.dataset.edited) { ivVKo.value = c.t; ivVKo.hidden = !!c.t; }
   ivVRender(); ivVResRender();
   if (!ivVKo.value) ivVKo.focus({ preventScroll: true }); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   $('#ivVRes').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
-function ivVReplay() { if (IVV.phase === 'grade') M.playSegment(Math.max(0, IVV.ps), IVV.e + 0.1); }
+function ivVReplay() { if (IVV.phase === 'grade') M.playSegment(Math.max(0, IVV.s), IVV.e + 0.1); }
+function ivVNudge(which, d) {
+  if (IVV.phase !== 'grade') return;
+  if (which === 's') { IVV.s = clamp(r1(IVV.s + d), Math.max(0, IVV.p0 || 0), r1(IVV.e - 0.5)); M.playSegment(IVV.s, IVV.e + 0.1); }
+  else { IVV.e = Math.max(r1(IVV.s + 0.5), r1(IVV.e + d)); M.playSegment(Math.max(IVV.s, IVV.e - 1.5), IVV.e + 0.1); }
+  ivVResRender();
+}
 function ivInsertLine(lesson, line) { // keep lines in time order; records keyed by line index move with them
   const L = lesson.lines;
   let k = L.findIndex(l => l.s != null && l.s > line.s);
@@ -3376,8 +3398,8 @@ function ivVGrade(g) {
   const lesson = IV.lesson, L = lesson.lines;
   const ko = ivVKo.value.trim().replace(/\s+/g, ' ');
   if (!ko) { toast(t('ivVNeedKo')); ivVKo.hidden = false; ivVKo.focus(); return; }
-  const ps = IVV.ps, e = IVV.e, edited = !!ivVKo.dataset.edited;
-  const s = IVV.cueS != null && IVV.cueS - 0.4 > ps && IVV.cueS - 0.4 < e - 0.5 ? r1(IVV.cueS - 0.4) : ps;
+  const e = IVV.e, edited = !!ivVKo.dataset.edited, s = IVV.s != null ? IVV.s : IVV.ps;
+  const ps = Math.min(IVV.ps, s); // the Japanese prompt must stop before the Korean starts
   let k = L.findIndex(l => l.s != null && l.e != null && Math.min(l.e, e) - Math.max(l.s, s) > 0.5 * Math.min(l.e - l.s, e - s));
   if (k >= 0) {
     const l = L[k];
@@ -3410,7 +3432,7 @@ function ivVSub() {
   if (P === 'idle') { IV.lesson.vAt = 0; ivVPlayFrom(0, true); }
   else if (P === 'play') M.seek(Math.max(0, M.time() - 5));
   else if (P === 'answer') M.playSegment(Math.max(0, IVV.p0, IVV.ps - 6), IVV.ps - 0.05);
-  else if (P === 'check') { M.seek(IVV.ps); M.play(); }
+  else if (P === 'check') { M.seek(IVV.s != null ? IVV.s : IVV.from != null ? IVV.from : IVV.ps); M.play(); }
   else if (P === 'grade') { IVV.phase = 'check'; M.seek(IVV.e); M.play(); ivVRender(); }
 }
 function ivVKey(e) {
@@ -3436,6 +3458,7 @@ ivVKo.addEventListener('keydown', e => {
 });
 $('#ivVEdit').addEventListener('click', () => { ivVKo.hidden = false; ivVResRender(); ivVKo.focus(); });
 $('#ivVMain').addEventListener('click', ivVMain);
+$$('#ivVRes [data-vn]').forEach(b => b.addEventListener('click', () => ivVNudge(b.dataset.vn, Number(b.dataset.d))));
 $('#ivVSub').addEventListener('click', ivVSub);
 $$('#ivV [data-g]').forEach(b => b.addEventListener('click', () => ivVGrade(b.dataset.g)));
 $('#ivVidBtn').addEventListener('click', () => ivVSet(!IV.vmode));
